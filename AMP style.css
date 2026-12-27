@@ -1,0 +1,333 @@
+/* ========== Basics ========== */
+:root {
+  --ink: #1f1b2e;
+  --paper: #fff7ec;
+  --violet: #6c5ce7;
+  --orange: #ff7a45;
+  --yellow: #ffd166;
+  --teal: #2ec4b6;
+  --shadow: 6px 6px 0 var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+/* soft fade between the two pages (in browsers that support it) */
+@view-transition { navigation: auto; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper) radial-gradient(#1f1b2e14 1.5px, transparent 1.5px) 0 0 / 26px 26px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, .logo { font-family: "Fredoka", "Nunito", system-ui, sans-serif; line-height: 1.15; }
+
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+/* ========== Navigation ========== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .8rem clamp(1rem, 5vw, 4rem);
+  background: #fff7ecee;
+  border-bottom: 3px solid var(--ink);
+}
+
+.logo { font-size: 1.7rem; font-weight: 700; }
+.logo span { color: var(--orange); }
+
+.nav nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.nav nav a {
+  padding: .3rem .8rem;
+  border: 2px solid transparent;
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: .25s;
+}
+
+.nav nav a:hover { border-color: var(--ink); background: var(--yellow); transform: rotate(-3deg); }
+.nav nav a[aria-current] { background: var(--ink); color: var(--paper); }
+
+/* ========== Hero ========== */
+.hero {
+  position: relative;
+  overflow: hidden;          /* keeps the hover zones inside this section */
+  overflow: clip;
+  min-height: calc(100vh - 70px);
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem clamp(1rem, 6vw, 6rem);
+}
+
+.hero-text { animation: rise .8s ease backwards; }
+
+.hello { font-weight: 800; font-size: 1.15rem; color: var(--violet); }
+
+.wave { display: inline-block; transform-origin: 70% 80%; animation: wave 2.2s ease-in-out infinite; }
+
+h1 { font-size: clamp(2.3rem, 5.5vw, 4.4rem); margin: .4rem 0 1rem; }
+
+h1 em {
+  font-style: normal;
+  color: var(--orange);
+  background: linear-gradient(transparent 68%, var(--yellow) 68%);
+}
+
+.lead { font-size: 1.15rem; max-width: 34rem; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.8rem 0 1.2rem; }
+
+.btn {
+  position: relative;
+  z-index: 3;                /* stays clickable above the hover zones */
+  display: inline-block;
+  padding: .75rem 1.6rem;
+  border: 3px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.btn.primary { background: var(--orange); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+.tip { font-size: .95rem; opacity: .75; }
+
+/* ========== Cartoon character ========== */
+.avatar {
+  --lx: 0;                   /* look left (-1) to right (1) */
+  --ly: 0;                   /* look up (-1) to down (1)    */
+  position: relative;
+  width: min(100%, 430px);
+  justify-self: center;
+}
+
+.character { display: block; width: 100%; height: auto; overflow: visible; animation: float 5s ease-in-out infinite; }
+
+.blob { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; stroke-dasharray: 14 12; transform-origin: 200px 225px; animation: spin 60s linear infinite; }
+
+.head {
+  transform-origin: 200px 310px;
+  transform: rotate(calc(var(--lx) * 3deg));
+  transition: transform .35s ease-out;
+}
+
+.face {
+  transform: translate(calc(var(--lx) * 3px), calc(var(--ly) * 3px));
+  transition: transform .25s ease-out;
+}
+
+.pupil {
+  transform: translate(calc(var(--lx) * 11px), calc(var(--ly) * 8px));
+  transition: transform .18s ease-out;
+}
+
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+
+.brows { transition: transform .25s; }
+
+.cheek { fill: #ff6b6b; opacity: 0; transition: opacity .3s; }
+.grin { opacity: 0; transition: opacity .2s; }
+.smile { transition: opacity .2s; }
+
+/* ========== Eye tracking (CSS only) ========== */
+/* A 9 x 9 grid of invisible boxes, centred on the eyes.
+   Whichever box the mouse is over decides where he looks. */
+.sensors {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 260vw;
+  height: 240vh;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 13vw 9vw 7vw 90px 7vw 9vw 13vw 1fr;
+  grid-template-rows: 1fr 14vh 11vh 8vh 60px 8vh 11vh 14vh 1fr;
+}
+
+.avatar:has(.c1:hover) { --lx: -1; }
+.avatar:has(.c2:hover) { --lx: -0.85; }
+.avatar:has(.c3:hover) { --lx: -0.65; }
+.avatar:has(.c4:hover) { --lx: -0.4; }
+.avatar:has(.c5:hover) { --lx: 0; }
+.avatar:has(.c6:hover) { --lx: 0.4; }
+.avatar:has(.c7:hover) { --lx: 0.65; }
+.avatar:has(.c8:hover) { --lx: 0.85; }
+.avatar:has(.c9:hover) { --lx: 1; }
+.avatar:has(.r1:hover) { --ly: -1; }
+.avatar:has(.r2:hover) { --ly: -0.85; }
+.avatar:has(.r3:hover) { --ly: -0.65; }
+.avatar:has(.r4:hover) { --ly: -0.4; }
+.avatar:has(.r5:hover) { --ly: 0; }
+.avatar:has(.r6:hover) { --ly: 0.4; }
+.avatar:has(.r7:hover) { --ly: 0.65; }
+.avatar:has(.r8:hover) { --ly: 0.85; }
+.avatar:has(.r9:hover) { --ly: 1; }
+
+/* he looks up at the menu, and down at the buttons */
+body:has(.nav:hover) .avatar { --ly: -1; }
+.hero:has(.btn:hover) .avatar { --lx: -.9; --ly: .7; }
+.hero:has(.btn:hover) .brows { transform: translateY(-7px); }
+.hero:has(.btn:hover) .grin { opacity: 1; }
+.hero:has(.btn:hover) .smile { opacity: 0; }
+
+/* point at his face: he gets happy. Click: he winks */
+.avatar:has(.c5.r5:hover) .grin,
+.avatar:has(.c5.r5:hover) .cheek { opacity: .95; }
+.avatar:has(.c5.r5:hover) .smile { opacity: 0; }
+.avatar:has(.c5.r5:hover) .brows { transform: translateY(-7px); }
+.avatar:has(.c5.r5:active) .eye.right { animation: none; transform: scaleY(.1); }
+.c5.r5 { cursor: pointer; }
+
+/* touch screens have no mouse, so he looks around by himself */
+@media (hover: none) {
+  .pupil { animation: look 7s ease-in-out infinite; }
+  .tip { display: none; }
+}
+
+/* ========== Education & Skills ========== */
+.journey {
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* education left, skills right */
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 5rem clamp(1rem, 6vw, 6rem);
+  background: #fff;
+  border-top: 3px solid var(--ink);
+}
+
+.journey h2 { font-size: 2.2rem; margin-bottom: 1.8rem; }
+
+.card {
+  list-style: none;
+  padding: 1.3rem 1.4rem;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s, background .3s;
+}
+
+.card:hover { transform: translate(-3px, -6px) rotate(-1deg); box-shadow: 10px 12px 0 var(--ink); }
+
+.timeline { display: grid; gap: 1.6rem; }
+.timeline .card:hover { background: #fff0c2; }
+
+.tag {
+  display: inline-block;
+  margin-bottom: .6rem;
+  padding: .1rem .8rem;
+  border-radius: 99px;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 800;
+  font-size: .85rem;
+}
+
+.gpa { font-weight: 800; color: #c2460f; }
+
+.skills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem; }
+
+.skill h3 { margin: .7rem 0 .3rem; }
+.skill p { font-size: .95rem; }
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--teal);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.skill:nth-child(2) .icon { background: var(--orange); }
+.skill:nth-child(3) .icon { background: var(--yellow); }
+.skill:nth-child(4) .icon { background: #c9bfff; }
+.skill:hover .icon { animation: wiggle .6s ease; }
+
+/* ========== About page ========== */
+.about { max-width: 1100px; margin: 0 auto; padding: 3rem 1.2rem; }
+
+.intro {
+  max-width: 760px;
+  margin: 0 auto 3rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  animation: rise .8s ease backwards;
+}
+
+.intro h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+.intro p + p { margin-top: 1rem; }
+
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; margin-bottom: 3rem; }
+.trio .card { background: #fff; text-align: center; }
+.trio .card:hover { background: #dff8f5; }
+.trio h2 { font-size: 1.4rem; margin: .5rem 0; }
+.big { display: inline-block; font-size: 3rem; transition: transform .4s; }
+.card:hover .big { transform: scale(1.25) rotate(12deg); }
+
+.center { text-align: center; }
+
+/* ========== Footer ========== */
+footer { padding: 1.5rem; text-align: center; font-weight: 600; background: var(--ink); color: var(--paper); }
+
+/* ========== Animations ========== */
+@keyframes rise  { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes spin  { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes wave  { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-10deg); } }
+@keyframes wiggle { 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+@keyframes look  {
+  0%, 15%, 100% { transform: translate(0, 0); }
+  25%, 40% { transform: translate(-10px, 2px); }
+  50%, 65% { transform: translate(10px, -3px); }
+  75%, 90% { transform: translate(3px, 7px); }
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 850px) {
+  .hero { grid-template-columns: 1fr; text-align: center; min-height: 0; }
+  .avatar { order: -1; width: min(80%, 340px); }
+  .lead { margin: 0 auto; }
+  .buttons { justify-content: center; }
+  .journey, .trio { grid-template-columns: 1fr; }
+  .hero:has(.btn:hover) .avatar { --lx: 0; --ly: 1; }
+}
+
+@media (max-width: 480px) {
+  .nav { justify-content: center; position: static; }
+  .nav nav { justify-content: center; }
+  .nav nav a { font-size: .85rem; padding: .25rem .55rem; }
+  .skills { grid-template-columns: 1fr; }
+}
+
+/* respect the "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
